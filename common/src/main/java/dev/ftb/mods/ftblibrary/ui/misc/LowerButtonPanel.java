@@ -6,6 +6,10 @@ import dev.ftb.mods.ftblibrary.ui.Button;
 import dev.ftb.mods.ftblibrary.ui.Panel;
 import dev.ftb.mods.ftblibrary.ui.SimpleTextButton;
 import dev.ftb.mods.ftblibrary.ui.Theme;
+import dev.ftb.mods.ftblibrary.ui.WidgetLayout;
+import dev.ftb.mods.ftblibrary.ui.layout.Align;
+import dev.ftb.mods.ftblibrary.ui.layout.Insets;
+import dev.ftb.mods.ftblibrary.ui.layout.LayoutHints;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
@@ -56,12 +60,14 @@ public class LowerButtonPanel extends Panel {
     @Override
     public void alignWidgets() {
         if (stretchButtons) {
-            int w2 = width / 2;
-            buttonAccept.setPosAndSize(5, (height - buttonCancel.height) / 2, w2 - 10, buttonAccept.getHeight());
-            buttonCancel.setPosAndSize(w2 + 5, buttonAccept.getPosY(), w2 - 10, buttonCancel.getHeight());
+            // stretch both buttons to fill the entire width of the panel
+            align(WidgetLayout.horizontal().crossAlign(Align.CENTER).spacing(5).padding(2).build());
         } else {
-            buttonCancel.setPos(width - buttonCancel.width - 5, (height - buttonCancel.height) / 2);
-            buttonAccept.setPos(buttonCancel.posX - buttonAccept.width - 5, buttonCancel.getPosY());
+            // both buttons hug the right edge and are vertically centred; accept sits to the left of cancel
+            LayoutHints rightCentred = LayoutHints.DEFAULT.withHAlign(Align.END).withVAlign(Align.CENTER);
+            buttonCancel.setLayoutHints(rightCentred.withMargin(new Insets(0, 5, 0, 0)));
+            buttonAccept.setLayoutHints(rightCentred.withMargin(new Insets(0, buttonCancel.width + 10, 0, 0)));
+            align(WidgetLayout.stack().build());
         }
     }
 
