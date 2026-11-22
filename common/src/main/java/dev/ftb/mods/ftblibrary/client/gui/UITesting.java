@@ -9,6 +9,7 @@ import dev.ftb.mods.ftblibrary.client.config.gui.resource.ModalFluidStackSelecto
 import dev.ftb.mods.ftblibrary.client.config.gui.resource.ModalItemStackSelector;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.screens.AbstractButtonListScreen;
+import dev.ftb.mods.ftblibrary.client.gui.screens.LayoutTestScreen;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenu;
 import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
@@ -35,6 +36,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UITesting {
+    public static void openTestLayoutScreen() {
+        new LayoutTestScreen().openGuiLater();
+    }
+
     public static void openTestScreen() {
         var group = new EditableConfigGroup("test", accepted ->
                 ClientUtils.getClientPlayer().sendSystemMessage(Component.literal("Accepted: " + accepted)));

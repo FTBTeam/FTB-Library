@@ -12,6 +12,7 @@ public class FTBLibraryNet {
         NetworkHelper.registerS2C(SidebarButtonVisibilityPacket.TYPE, SidebarButtonVisibilityPacket.STREAM_CODEC, SidebarButtonVisibilityPacket::handle);
         NetworkHelper.registerS2C(SyncGameStagesMessage.TYPE, SyncGameStagesMessage.STREAM_CODEC, SyncGameStagesMessage::handle);
         NetworkHelper.registerS2C(OpenTestScreenPacket.TYPE, OpenTestScreenPacket.STREAM_CODEC, OpenTestScreenPacket::handle);
+        NetworkHelper.registerS2C(OpenTestLayoutScreenPacket.TYPE, OpenTestLayoutScreenPacket.STREAM_CODEC, OpenTestLayoutScreenPacket::handle);
 
         NetworkHelper.registerC2S(EditNBTResponsePacket.TYPE, EditNBTResponsePacket.STREAM_CODEC, EditNBTResponsePacket::handle);
         NetworkHelper.registerC2S(SyncConfigToServerPacket.TYPE, SyncConfigToServerPacket.STREAM_CODEC, SyncConfigToServerPacket::handle);

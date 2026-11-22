@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.client.gui.layout.*;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
@@ -34,7 +35,7 @@ public class LowerButtonPanel extends Panel {
         return this;
     }
 
-    public LowerButtonPanel withAcceptCancelIcons(Icon accept, Icon cancel) {
+    public LowerButtonPanel withAcceptCancelIcons(Icon<?> accept, Icon<?> cancel) {
         buttonAccept.setIcon(accept);
         buttonCancel.setIcon(cancel);
         return this;
@@ -47,6 +48,9 @@ public class LowerButtonPanel extends Panel {
 
     @Override
     public void addWidgets() {
+        if (!stretchButtons) {
+            add(SpacerWidget.horizontal(this, 1).expand());
+        }
         add(buttonAccept);
         add(buttonCancel);
     }
@@ -54,13 +58,11 @@ public class LowerButtonPanel extends Panel {
     @Override
     public void alignWidgets() {
         if (stretchButtons) {
-            int w2 = width / 2;
-            buttonAccept.setPosAndSize(5, (height - buttonCancel.height) / 2, w2 - 10, buttonAccept.getHeight());
-            buttonCancel.setPosAndSize(w2 + 5, buttonAccept.getPosY(), w2 - 10, buttonCancel.getHeight());
-        } else {
-            buttonCancel.setPos(width - buttonCancel.width - 5, (height - buttonCancel.height) / 2);
-            buttonAccept.setPos(buttonCancel.posX - buttonAccept.width - 5, buttonCancel.getPosY());
+            // stretch both buttons to fill the entire width of the panel
+            buttonCancel.setLayoutHints(LayoutHints.DEFAULT.withHFlex(Flex.RESIZE));
+            buttonAccept.setLayoutHints(LayoutHints.DEFAULT.withHFlex(Flex.RESIZE));
         }
+        align(WidgetLayout.horizontal().crossAlign(Align.CENTER).spacing(5).padding(2).build());
     }
 
     @Override
