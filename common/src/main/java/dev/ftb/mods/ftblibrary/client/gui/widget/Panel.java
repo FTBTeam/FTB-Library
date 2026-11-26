@@ -108,7 +108,7 @@ public abstract class Panel extends Widget {
      * panel's width.
      * <p>
      * The panel refits when its content or the size of a widget in it changes, and its parent is told, so a parent
-     * layout always sees the up to date size. A parent layout will not stretch a fitting panel along a fitted axis.
+     * layout always sees the up-to-date size. A parent layout will not stretch a fitting panel along a fitted axis.
      * <p>
      * Fitting needs a layout that can {@link WidgetLayout#measure(Panel, int, int) measure}; for any other layout,
      * and for panels without a layout, the flags have no effect.

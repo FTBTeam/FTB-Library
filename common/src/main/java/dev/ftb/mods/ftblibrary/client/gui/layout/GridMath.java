@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.layout;
 
 /**
- * Pure placement and track-sizing helpers for {@link GridLayout}.
+ * Placement and track-sizing helpers for {@link GridLayout}.
  */
 final class GridMath {
     private GridMath() {

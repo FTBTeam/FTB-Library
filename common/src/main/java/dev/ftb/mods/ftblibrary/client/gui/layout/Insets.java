@@ -1,8 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.layout;
 
 /**
- * Space reserved around the content of a panel, in pixels. Unlike {@link WidgetLayout.Padding}, which only carries
- * the combined vertical and horizontal totals, this keeps each side separate.
+ * Space reserved around the content of a panel, in pixels.
  */
 public record Insets(int top, int right, int bottom, int left) {
     public static final Insets ZERO = new Insets(0, 0, 0, 0);

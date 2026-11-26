@@ -23,7 +23,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-
 public class TextField extends Widget {
     public int textFlags = 0;
     public int minWidth = 0;
@@ -84,9 +83,15 @@ public class TextField extends Widget {
 
     /**
      * Let a layout decide how wide the text is: whenever the width is set from outside, for example by a layout that
+<<<<<<< HEAD:common/src/main/java/dev/ftb/mods/ftblibrary/client/gui/widget/TextField.java
      * stretches the field ({@link LayoutHints#resize()}), the text wraps
      * again to that width and the height follows, so a panel that fits its content gets taller or shorter with it.
      * Text set afterwards wraps to the current width too, once it has one. Without this the text wraps to
+=======
+     * stretches the field ({@link LayoutHints#resize()}), the text wraps again to
+     * that width and the height follows, so a panel that fits its content gets taller or shorter with it. Text set
+     * afterwards wraps to the current width too, once it has one. Without this the text wraps to
+>>>>>>> dafc3299 (chore: a couple of javadoc & package cleanups):common/src/main/java/dev/ftb/mods/ftblibrary/ui/TextField.java
      * {@link #setMaxWidth(int)} and sizes the field itself, as before.
      */
     public TextField setWrapToWidth() {

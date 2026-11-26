@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.client.gui.layout.Flex;
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
-import dev.ftb.mods.ftblibrary.ui.layout.Flex;
 
 /**
  * A widget with no visuals or input behaviour, purely to provide spacing between other GUI elements. Primarily

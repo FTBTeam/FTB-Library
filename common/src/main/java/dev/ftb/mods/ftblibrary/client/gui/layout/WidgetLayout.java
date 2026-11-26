@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-
 @FunctionalInterface
 public interface WidgetLayout {
     Padding NO_PADDING = new Padding(0, 0);
@@ -15,6 +14,14 @@ public interface WidgetLayout {
     WidgetLayout VERTICAL = new Vertical(0, 0, 0);
     WidgetLayout HORIZONTAL = new Horizontal(0, 0, 0);
 
+    /**
+     * Align the panel's widget according to this layout's policy.
+     *
+     * @param panel the panel to lay out
+     * @return the overall extents of the layout operation in the direction of the layout's axis
+     * @apiNote the return value is intended for use when manually laying out widgets, and is ignored for
+     * fully-managed layouts (i.e. when {@link Panel#getLayout()} returns a non-null result)
+     */
     int align(Panel panel);
 
     /**
@@ -91,7 +98,7 @@ public interface WidgetLayout {
      * <p>
      * The answer is what the content <em>wants</em>, so widgets that would stretch to fill spare room are counted at
      * their current size. The available width and height only matter to layouts whose answer depends on them (a
-     * wrapping flow needs a width to know how many lines it has); most ignore them.
+     * wrapping flow needs a width to know how many lines it has); layouts are free to ignore them.
      * <p>
      * Layouts that cannot say return {@code null}, which is the default, so existing implementations are unaffected.
      *
