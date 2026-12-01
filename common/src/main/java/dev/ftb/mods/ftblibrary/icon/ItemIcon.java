@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -141,7 +142,7 @@ public class ItemIcon extends Icon implements IResourceIcon {
         builder.append(RegistrarManager.getId(stack.getItem(), Registries.ITEM));
         var count = stack.getCount();
         var damage = stack.getDamageValue();
-        var nbt = DataComponentMap.CODEC.encodeStart(NbtOps.INSTANCE, stack.getComponents()).result()
+        var nbt = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, stack.getComponentsPatch()).result()
                 .orElse(null);
 
         if (count > 1 || damage > 0 || nbt != null) {
