@@ -213,12 +213,12 @@ public class TextBox extends Widget implements IFocusableWidget {
             validText = isValid(newText);
             if (!text.equals(newText) && (validText || !strictValidity)) {
                 text = newText;
-                setCursorPosition(selStart + nToInsert);
-                setSelectionPos(cursorPos);
                 onTextChanged();
             } else {
                 validText = prevValid;
             }
+            setCursorPosition(selStart + nToInsert);
+            setSelectionPos(cursorPos);
         }
     }
 
