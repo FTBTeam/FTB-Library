@@ -2,13 +2,9 @@ package dev.ftb.mods.ftblibrary.ui.misc;
 
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.ui.Button;
-import dev.ftb.mods.ftblibrary.ui.Panel;
-import dev.ftb.mods.ftblibrary.ui.SimpleTextButton;
-import dev.ftb.mods.ftblibrary.ui.Theme;
-import dev.ftb.mods.ftblibrary.ui.WidgetLayout;
+import dev.ftb.mods.ftblibrary.ui.*;
 import dev.ftb.mods.ftblibrary.ui.layout.Align;
-import dev.ftb.mods.ftblibrary.ui.layout.Insets;
+import dev.ftb.mods.ftblibrary.ui.layout.Flex;
 import dev.ftb.mods.ftblibrary.ui.layout.LayoutHints;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -53,6 +49,9 @@ public class LowerButtonPanel extends Panel {
 
     @Override
     public void addWidgets() {
+        if (!stretchButtons) {
+            add(SpacerWidget.horizontal(this, 1).expand());
+        }
         add(buttonAccept);
         add(buttonCancel);
     }
@@ -61,14 +60,10 @@ public class LowerButtonPanel extends Panel {
     public void alignWidgets() {
         if (stretchButtons) {
             // stretch both buttons to fill the entire width of the panel
-            align(WidgetLayout.horizontal().crossAlign(Align.CENTER).spacing(5).padding(2).build());
-        } else {
-            // both buttons hug the right edge and are vertically centred; accept sits to the left of cancel
-            LayoutHints rightCentred = LayoutHints.DEFAULT.withHAlign(Align.END).withVAlign(Align.CENTER);
-            buttonCancel.setLayoutHints(rightCentred.withMargin(new Insets(0, 5, 0, 0)));
-            buttonAccept.setLayoutHints(rightCentred.withMargin(new Insets(0, buttonCancel.width + 10, 0, 0)));
-            align(WidgetLayout.stack().build());
+            buttonCancel.setLayoutHints(LayoutHints.DEFAULT.withHFlex(Flex.RESIZE));
+            buttonAccept.setLayoutHints(LayoutHints.DEFAULT.withHFlex(Flex.RESIZE));
         }
+        align(WidgetLayout.horizontal().crossAlign(Align.CENTER).spacing(5).padding(2).build());
     }
 
     @Override
