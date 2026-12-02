@@ -63,7 +63,7 @@ public class LowerButtonPanel extends Panel {
             buttonCancel.setLayoutHints(LayoutHints.DEFAULT.withHFlex(Flex.RESIZE));
             buttonAccept.setLayoutHints(LayoutHints.DEFAULT.withHFlex(Flex.RESIZE));
         }
-        align(WidgetLayout.horizontal().crossAlign(Align.CENTER).spacing(5).padding(2).build());
+        align(WidgetLayout.horizontal().crossAlign(Align.CENTER).spacing(5).padding(4).build());
     }
 
     @Override
