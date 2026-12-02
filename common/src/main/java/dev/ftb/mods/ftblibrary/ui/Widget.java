@@ -3,6 +3,7 @@ package dev.ftb.mods.ftblibrary.ui;
 import dev.ftb.mods.ftblibrary.ui.input.Key;
 import dev.ftb.mods.ftblibrary.ui.input.KeyModifiers;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.util.Lazy;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.util.client.PositionedIngredient;
 import com.mojang.blaze3d.platform.Window;
@@ -24,6 +25,7 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     public int posX, posY, width, height;
     protected boolean isMouseOver;
     private DrawLayer drawLayer = DrawLayer.FOREGROUND;
+    private final Lazy<Optional<ModalPanel>> modalAncestor = Lazy.of(this::findModalAncestor);
 
     public Widget(Panel p) {
         parent = p;
@@ -55,6 +57,19 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
 
     public Panel getParent() {
         return parent;
+    }
+
+    public Optional<ModalPanel> getModalAncestor() {
+        return modalAncestor.get();
+    }
+
+    private Optional<ModalPanel> findModalAncestor() {
+        for (Panel p = getParent(); p != null; p = p.getParent()) {
+            if (p instanceof ModalPanel mp) {
+                return Optional.of(mp);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
@@ -162,6 +177,8 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         if (parent == null) {
             return true;
         } else if (!parent.isMouseOver()) {
+            return false;
+        } else if (getGui().anyModalPanelOpen() && !getModalAncestor().equals(getGui().getTopModalPanel())) {
             return false;
         }
 

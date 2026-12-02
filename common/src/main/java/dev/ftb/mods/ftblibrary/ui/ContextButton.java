@@ -56,7 +56,7 @@ public class ContextButton extends Button {
         if (item.getYesNoText().getString().isEmpty()) {
             item.onClicked(ContextButton.this, parent, button);
         } else {
-            getGui().openYesNo(item.getYesNoText(), Component.literal(""), () -> item.onClicked(ContextButton.this, parent, button));
+            getGui().openYesNoModal(item.getYesNoText(), () -> item.onClicked(ContextButton.this, parent, button));
         }
     }
 
