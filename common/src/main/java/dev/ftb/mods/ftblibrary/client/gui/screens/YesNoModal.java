@@ -1,6 +1,5 @@
 package dev.ftb.mods.ftblibrary.client.gui.screens;
 
-import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.*;
@@ -28,6 +27,8 @@ public class YesNoModal extends ModalPanel {
         Validate.isTrue(!messages.isEmpty(), "must provide at least one message line");
         this.messages = messages;
         this.onClicked = onClicked;
+
+        setExtraZlevel(900);
     }
 
     @Override
@@ -40,10 +41,11 @@ public class YesNoModal extends ModalPanel {
         add(new VerticalSpaceWidget(this, 10));
 
         for (var message : messages) {
-            TextField field = new TextField(this).setText(message)
+            TextField field = new TextField(this)
                     .setMaxWidth(WIDTH - 10).setMinWidth(WIDTH - 10)
                     .addFlags(Theme.CENTERED);
             field.setWidth(WIDTH);
+            field.setText(message);
             add(field);
             add(new VerticalSpaceWidget(this, 5));
         }
@@ -70,7 +72,7 @@ public class YesNoModal extends ModalPanel {
 
     @Override
     public void drawBackground(GuiGraphicsExtractor graphics, Theme theme, int x, int y, int w, int h) {
-        theme.drawGui(graphics, x, y, w, h, WidgetType.NORMAL);
+        theme.drawContextMenuBackground(graphics, x, y, w, h);
     }
 
     private void clicked(boolean isYes) {

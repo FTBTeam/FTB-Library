@@ -31,6 +31,7 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
 
         hasIcons = items.stream().anyMatch(item -> !item.getIcon().isEmpty());
         setFitContent(true, true);
+        setExtraZlevel(900);
     }
 
     public void setMaxRows(int maxRows) {
@@ -121,7 +122,6 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
 
     @Override
     public void draw(GuiGraphicsExtractor graphics, Theme theme, int x, int y, int w, int h) {
-        graphics.pose().pushMatrix();
         IconHelper.renderIcon(Color4I.BLACK.withAlpha(45), graphics, x + 3, y + 3, w, h);
         super.draw(graphics, theme, x, y, w, h);
         if (drawVerticalSeparators) {
@@ -130,7 +130,6 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
                 IconHelper.renderIcon(Color4I.WHITE.withAlpha(130), graphics, x + columnWidth * i, y + MARGIN, 1, height - MARGIN * 2);
             }
         }
-        graphics.pose().popMatrix();
     }
 
     @Override
