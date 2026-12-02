@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.util.Lazy;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 import com.mojang.blaze3d.platform.Window;
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
@@ -9,7 +11,6 @@ import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
@@ -28,6 +29,7 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     public int posX, posY, width, height;
     protected boolean isMouseOver;
     private DrawLayer drawLayer = DrawLayer.FOREGROUND;
+    private final Lazy<Optional<ModalPanel>> modalAncestor = Lazy.of(this::findModalAncestor);
 
     public Widget(Panel p) {
         parent = p;
@@ -59,6 +61,19 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
 
     public Panel getParent() {
         return parent;
+    }
+
+    public Optional<ModalPanel> getModalAncestor() {
+        return modalAncestor.get();
+    }
+
+    private Optional<ModalPanel> findModalAncestor() {
+        for (Panel p = getParent(); p != null; p = p.getParent()) {
+            if (p instanceof ModalPanel mp) {
+                return Optional.of(mp);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
@@ -166,6 +181,8 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         if (parent == null) {
             return true;
         } else if (!parent.isMouseOver()) {
+            return false;
+        } else if (getGui().anyModalPanelOpen() && !getModalAncestor().equals(getGui().getTopModalPanel())) {
             return false;
         }
 

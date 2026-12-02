@@ -123,6 +123,11 @@ public class ColorSelectorPanel extends ModalPanel {
     }
 
     @Override
+    public boolean clickingOutsideDismisses() {
+        return false;
+    }
+
+    @Override
     public void addWidgets() {
         addAll(List.of(bButton, hsButton, aButton, rgbBox, presetBtn, acceptBtn, cancelBtn));
         addAll(paletteButtons);

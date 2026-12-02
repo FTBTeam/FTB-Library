@@ -83,6 +83,11 @@ public abstract class ModalResourceSelector<T> extends ModalPanel {
         topPanel.setSelected(config.getResource());
     }
 
+    @Override
+    public boolean clickingOutsideDismisses() {
+        return false;
+    }
+
     public ModalResourceSelector<T> withGridSize(int rows, int cols) {
         Validate.isTrue(rows >= 1 && cols >= 1);
         nRows = rows;

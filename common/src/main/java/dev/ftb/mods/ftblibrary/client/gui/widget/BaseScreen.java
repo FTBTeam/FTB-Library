@@ -1,5 +1,8 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.client.gui.screens.YesNoModal;
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
@@ -11,8 +14,6 @@ import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.theme.ThemeManager;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.client.util.ClientUtils;
-import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -196,6 +197,10 @@ public abstract class BaseScreen extends Panel {
                 }
             }
         }
+    }
+
+    public Optional<ModalPanel> getTopModalPanel() {
+        return modalPanels.isEmpty() ? Optional.empty() : Optional.of(modalPanels.peekFirst());
     }
 
     public boolean anyModalPanelOpen() {
@@ -410,8 +415,10 @@ public abstract class BaseScreen extends Panel {
         } else if (modalPanels.peekFirst().isMouseOver()) {
             return modalPanels.peekFirst().mousePressed(button);
         } else {
-            // clicking outside any panel dismisses the top one
-            popModalPanel();
+            if (modalPanels.peek().clickingOutsideDismisses()) {
+                // clicking outside any panel dismisses the top one
+                popModalPanel();
+            }
             return false;
         }
     }
@@ -554,6 +561,24 @@ public abstract class BaseScreen extends Panel {
                 callback.run();
             }
         });
+    }
+
+    public final void openYesNoModal(Component title, BooleanConsumer callback) {
+        openYesNoModal(List.of(title), callback);
+    }
+
+    public final void openYesNoModal(Component title, Runnable callback) {
+        openYesNoModal(List.of(title), callback);
+    }
+
+    public final void openYesNoModal(List<Component> title, BooleanConsumer callback) {
+        pushModalPanel(new YesNoModal(this, title, callback));
+    }
+
+    public final void openYesNoModal(List<Component> title, Runnable callback) {
+        pushModalPanel(new YesNoModal(this, title, accepted -> {
+            if (accepted) callback.run();
+        }));
     }
 
     public void setFocusedWidget(Widget widget) {
