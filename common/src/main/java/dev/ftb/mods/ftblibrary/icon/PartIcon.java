@@ -2,13 +2,13 @@ package dev.ftb.mods.ftblibrary.icon;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.PartIconRenderer;
 import org.jspecify.annotations.Nullable;
 
 
 public class PartIcon extends IconWithParent<PartIcon> {
-    public final Icon<?> parent;
     public int textureWidth, textureHeight;
     public int textureU, textureV, corner, subWidth, subHeight;
 
@@ -16,7 +16,6 @@ public class PartIcon extends IconWithParent<PartIcon> {
 
     public PartIcon(Icon<?> icon, int textureU, int textureV, int subWidth, int subHeight, int corner, int textureWidth, int textureHeight) {
         super(icon);
-        parent = icon;
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
         this.textureU = textureU;
@@ -39,6 +38,24 @@ public class PartIcon extends IconWithParent<PartIcon> {
         this(icon, 0, 0, 256, 256, 6);
     }
 
+    public static Icon<?> fromJson(JsonObject json) {
+        try {
+            return new PartIcon(
+                    getIcon(json.get("parent")),
+                    json.get("x").getAsInt(),
+                    json.get("y").getAsInt(),
+                    json.get("width").getAsInt(),
+                    json.get("height").getAsInt(),
+                    json.get("corner").getAsInt(),
+                    json.get("texture_width").getAsInt(),
+                    json.get("texture_height").getAsInt()
+            );
+        } catch (Exception e) {
+            FTBLibrary.LOGGER.warn("invalid part icon JSON: {}", json.toString());
+            return Icon.empty();
+        }
+    }
+
     public static PartIcon wholeTexture(String textureId, int textureWidth, int textureHeight, int corner) {
         return new PartIcon(textureId, 0, 0, textureWidth, textureHeight, corner, textureWidth, textureHeight);
     }
@@ -50,7 +67,7 @@ public class PartIcon extends IconWithParent<PartIcon> {
     }
 
     private Icon<?> get(int x, int y, int w, int h) {
-        return parent.withUV(textureU + x, textureV + y, w, h, textureWidth, textureHeight);
+        return getParent().withUV(textureU + x, textureV + y, w, h, textureWidth, textureHeight);
     }
 
     public void updateParts() {
@@ -70,15 +87,7 @@ public class PartIcon extends IconWithParent<PartIcon> {
 
     @Override
     public PartIcon copy() {
-        var icon = new PartIcon(parent.copy());
-        icon.textureU = textureU;
-        icon.textureV = textureV;
-        icon.subWidth = subWidth;
-        icon.subHeight = subHeight;
-        icon.corner = corner;
-        icon.textureWidth = textureWidth;
-        icon.textureHeight = textureHeight;
-        return icon;
+        return new PartIcon(getParent().copy(), textureU, textureV, subWidth, subHeight, corner, textureWidth, textureHeight);
     }
 
     @Override
@@ -117,7 +126,7 @@ public class PartIcon extends IconWithParent<PartIcon> {
     public JsonElement getJson() {
         var json = new JsonObject();
         json.addProperty("id", "part");
-        json.add("parent", parent.getJson());
+        json.add("parent", getParent().getJson());
         json.addProperty("x", textureU);
         json.addProperty("y", textureV);
         json.addProperty("width", subWidth);
