@@ -17,6 +17,7 @@ import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -452,7 +453,7 @@ public abstract class Panel extends Widget {
         widget.draw(graphics, theme, wx, wy, ww, wh);
 
         if (Theme.renderDebugBoxes) {
-            var col = Color4I.rgb(Color4I.HSBtoRGB((widget.hashCode() & 255) / 255F, 1F, 1F));
+            var col = getDebugColor(widget);
             GuiHelper.drawHollowRect(graphics, wx, wy, ww, wh, col.withAlpha(150), false);
             IconHelper.renderIcon(col.withAlpha(30), graphics, wx + 1, wy + 1, ww - 2, wh - 2);
         }
@@ -476,18 +477,24 @@ public abstract class Panel extends Widget {
         }
     }
 
+    protected static Color4I getDebugColor(Widget widget) {
+        return Color4I.rgb(Color4I.HSBtoRGB((widget.hashCode() & 255) / 255F, 1F, 1F));
+    }
+
     @Override
     public void addMouseOverText(TooltipList list) {
         if (shouldAddMouseOverText() && (isMouseOver() || !getOnlyInteractWithWidgetsInside())) {
             doWithScrollOffset(() -> {
                 for (var i = widgets.size() - 1; i >= 0; i--) {
                     var widget = widgets.get(i);
-
                     if (widget.shouldAddMouseOverText()) {
                         widget.addMouseOverText(list);
 
                         if (Theme.renderDebugBoxes) {
-                            list.styledString(widget + "#" + (i + 1) + ": " + widget.width + "x" + widget.height, ChatFormatting.DARK_GRAY);
+                            String widgetStr = widget + "#" + (i + 1) + ": " + widget.width + "x" + widget.height + " @ " + widget.getPosX() + "," + widget.getPosY();
+                            list.add(Component.literal("■ ").withColor(getDebugColor(widget).rgb())
+                                    .append(Component.literal(widgetStr).withStyle(ChatFormatting.DARK_GRAY))
+                            );
                         }
                     }
                 }

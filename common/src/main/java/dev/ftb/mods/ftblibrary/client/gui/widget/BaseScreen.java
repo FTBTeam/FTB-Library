@@ -426,6 +426,9 @@ public abstract class BaseScreen extends Panel {
     public boolean keyPressed(Key event) {
         if (focusedWidget != null && focusedWidget.keyPressed(event)) {
             return true;
+        } else if (InputConstants.isKeyDown(getWindow(), GLFW.GLFW_KEY_F3) && event.is(GLFW.GLFW_KEY_B)) {
+            Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
+            return true;
         } else if (!modalPanels.isEmpty()) {
             if (event.esc()) {
                 popModalPanel();
