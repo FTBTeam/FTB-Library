@@ -430,6 +430,9 @@ public abstract class BaseScreen extends Panel {
     public boolean keyPressed(Key key) {
         if (focusedWidget != null && focusedWidget.keyPressed(key)) {
             return true;
+        } else if (InputConstants.isKeyDown(getWindow().getWindow(), GLFW.GLFW_KEY_F3) && key.is(GLFW.GLFW_KEY_B)) {
+            Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
+            return true;
         } else if (!modalPanels.isEmpty()) {
             if (key.esc()) {
                 popModalPanel();
@@ -438,9 +441,6 @@ public abstract class BaseScreen extends Panel {
             //noinspection DataFlowIssue
             return modalPanels.peekFirst().keyPressed(key);  // we already checked it's not empty
         } else if (super.keyPressed(key)) {
-            return true;
-        } else if (InputConstants.isKeyDown(getWindow().getWindow(), GLFW.GLFW_KEY_F3) && key.is(GLFW.GLFW_KEY_B)) {
-            Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
             return true;
         }
 
