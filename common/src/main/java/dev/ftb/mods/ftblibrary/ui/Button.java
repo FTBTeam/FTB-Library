@@ -109,6 +109,7 @@ public abstract class Button extends Widget {
         private Consumer<TooltipList> extraTooltips = list -> {};
         private boolean drawBackground = true;
         private boolean centered = false;
+        private boolean showDefaultTooltip = true;
 
         public Builder(Panel parent, Consumer<MouseButton> onClicked) {
             this.parent = parent;
@@ -152,6 +153,11 @@ public abstract class Button extends Widget {
 
         public Builder drawBackground(boolean drawBackground) {
             this.drawBackground = drawBackground;
+            return this;
+        }
+
+        public Builder showDefaultTooltip(boolean showDefaultTooltip) {
+            this.showDefaultTooltip = showDefaultTooltip;
             return this;
         }
 
@@ -202,7 +208,9 @@ public abstract class Button extends Widget {
 
                 @Override
                 public void addMouseOverText(TooltipList list) {
-                    super.addMouseOverText(list);
+                    if (showDefaultTooltip) {
+                        super.addMouseOverText(list);
+                    }
 
                     extraTooltips.accept(list);
                 }

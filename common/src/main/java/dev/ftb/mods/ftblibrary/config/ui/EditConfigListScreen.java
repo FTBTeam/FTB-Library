@@ -94,7 +94,8 @@ public class EditConfigListScreen<E, CV extends ConfigValue<E>> extends Abstract
     @Override
     protected void doCancel() {
         if (changed) {
-            openYesNoModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel);
+            openConfirmationModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel)
+                    .withButtonIcons(Icons.BIN, Icons.UNDO);
         } else {
             reallyCancel();
         }

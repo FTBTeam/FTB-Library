@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.ui.misc;
 
+import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.ui.*;
 import dev.ftb.mods.ftblibrary.util.BooleanConsumer;
@@ -12,14 +13,16 @@ import java.util.List;
 /**
  * Modal form of the vanilla ConfirmScreen. Use this in preference.
  */
-public class YesNoModal extends ModalPanel {
+public class ConfirmationModal extends ModalPanel {
     private static final int WIDTH = 210;
 
     private final List<Component> messages;
     private final BooleanConsumer onClicked;
     private LowerButtonPanel lower;
+    private Icon yesIcon = Icons.ACCEPT;
+    private Icon noIcon = Icons.CANCEL;
 
-    public YesNoModal(Panel panel, List<Component> messages, BooleanConsumer onClicked) {
+    public ConfirmationModal(Panel panel, List<Component> messages, BooleanConsumer onClicked) {
         super(panel);
 
         Validate.isTrue(!messages.isEmpty(), "must provide at least one message line");
@@ -27,6 +30,15 @@ public class YesNoModal extends ModalPanel {
         this.onClicked = onClicked;
 
         setExtraZlevel(900);
+    }
+
+    public ConfirmationModal withButtonIcons(Icon yesIcon, Icon noIcon) {
+        this.yesIcon = yesIcon;
+        this.noIcon = noIcon;
+        if (!widgets.isEmpty()) {
+            refreshWidgets();  // update buttons if panel already created
+        }
+        return this;
     }
 
     @Override
@@ -52,7 +64,7 @@ public class YesNoModal extends ModalPanel {
 
         lower = new LowerButtonPanel(this, () -> clicked(true), () -> clicked(false))
                 .withAcceptCancelText(Component.translatable("gui.yes"), Component.translatable("gui.no"))
-                .withAcceptCancelIcons(Icons.BIN, Icons.UNDO)
+                .withAcceptCancelIcons(yesIcon, noIcon)
                 .stretchButtons(true);
         add(lower);
     }
@@ -77,4 +89,5 @@ public class YesNoModal extends ModalPanel {
         onClicked.accept(isYes);
         getGui().popModalPanel();
     }
+
 }

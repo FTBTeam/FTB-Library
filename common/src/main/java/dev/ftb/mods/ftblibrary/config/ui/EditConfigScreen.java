@@ -163,7 +163,8 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     @Override
     protected void doCancel() {
         if (changed) {
-            openYesNoModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel);
+            openConfirmationModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel)
+                    .withButtonIcons(Icons.BIN, Icons.UNDO);
         } else {
             reallyCancel();
         }

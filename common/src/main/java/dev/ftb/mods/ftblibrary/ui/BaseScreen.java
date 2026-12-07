@@ -5,7 +5,7 @@ import dev.ftb.mods.ftblibrary.ui.input.Key;
 import dev.ftb.mods.ftblibrary.ui.input.KeyModifiers;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.ui.misc.LoadingScreen;
-import dev.ftb.mods.ftblibrary.ui.misc.YesNoModal;
+import dev.ftb.mods.ftblibrary.ui.misc.ConfirmationModal;
 import dev.ftb.mods.ftblibrary.util.BooleanConsumer;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.util.client.ClientUtils;
@@ -581,22 +581,24 @@ public abstract class BaseScreen extends Panel {
         });
     }
 
-    public final void openYesNoModal(Component title, BooleanConsumer callback) {
-        openYesNoModal(List.of(title), callback);
+    public final ConfirmationModal openConfirmationModal(Component title, BooleanConsumer callback) {
+        return openConfirmationModal(List.of(title), callback);
     }
 
-    public final void openYesNoModal(Component title, Runnable callback) {
-        openYesNoModal(List.of(title), callback);
+    public final ConfirmationModal openConfirmationModal(Component title, Runnable callback) {
+        return openConfirmationModal(List.of(title), callback);
     }
 
-    public final void openYesNoModal(List<Component> title, BooleanConsumer callback) {
-        pushModalPanel(new YesNoModal(this, title, callback));
+    public final ConfirmationModal openConfirmationModal(List<Component> title, BooleanConsumer callback) {
+        pushModalPanel(new ConfirmationModal(this, title, callback));
+        return (ConfirmationModal) modalPanels.peekFirst();
     }
 
-    public final void openYesNoModal(List<Component> title, Runnable callback) {
-        pushModalPanel(new YesNoModal(this, title, accepted -> {
+    public final ConfirmationModal openConfirmationModal(List<Component> title, Runnable callback) {
+        pushModalPanel(new ConfirmationModal(this, title, accepted -> {
             if (accepted) callback.run();
         }));
+        return (ConfirmationModal) modalPanels.peekFirst();
     }
 
     public void setFocusedWidget(Widget widget) {
