@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2101.1.41]
+
+### Added
+* Huge improvements to the GUI widget layout engine
+  * Added multiple new implementations of `WidgetLayout`: horizontal, vertical, flow, grid, stack
+  * New horizontal layouts are far more powerful than the legacy `HORIZONTAL` and `VERTICAL` layouts
+  * Added per-widget layout hints to set things like flex resizing, widget margins, size constraints...
+  * Supports both top-down and bottom-up layout sizing
+  * Fully backwards compatible for existing mods (FTB Quests, FTB Chunks etc.)
+  * New `/ftblibrary test_layout_screen` (only available in dev environment) demo's the new layouts
+
+### Changed
+* F3+B (toggle widget debug display) now also works with a modal panel is open
+  * Widget tooltips in debug mode now show debug color, as well as parent-relative position for the widget
+* Added new `ConfirmationModal`, a modal panel alternative to the vanilla `ConfirmScreen`
+  * Added some new methods in `BaseScreen` to conveniently open a confirmation modal
+* Some modal panels (those which require data entry) no longer dismiss when clicked outside
+  * Those panels now require you to either press Escape or click their Close button to dismiss
+
+### Fixed
+* Fixed `PartIcon` (nine-sliced drawing) not displaying correctly if a tint is applied
+  * Also fixed issues with sync'ing `PartIcon`'s over the network
+* Fixed widget mouse-over highlights still showing for widgets not in a modal panel, when a modal panel is showing
+* Fixed trying to type the same text over a `TextBox` selection not doing anything
+  * E.g. if the selection contained "1", you couldn't type "10" to replace it without clearing the selection first
+
 ## [2101.1.40]
 
 ### Added

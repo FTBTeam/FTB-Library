@@ -26,6 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UITesting {
+    public static void openTestLayoutScreen() {
+        new LayoutTestScreen().openGuiLater();
+    }
+
     public static void openTestScreen() {
         var group = new ConfigGroup("test", accepted ->
                 Minecraft.getInstance().player.displayClientMessage(Component.literal("Accepted: " + accepted), false));
@@ -111,7 +115,7 @@ public class UITesting {
                             ContextMenuItem.SEPARATOR,
                             new ContextMenuItem(Component.literal("line 2a"), Icons.FRIENDS_GROUP, button1 -> {
                             }
-                            ))),
+                            ).setYesNoText(Component.literal("really?"), Icons.BIN, Icons.UNDO))),
                     new ContextMenuItem(Component.literal("Test Search"), Icon.empty(), button -> openTestButtonList()) {
                         @Override
                         public void addMouseOverText(TooltipList list) {

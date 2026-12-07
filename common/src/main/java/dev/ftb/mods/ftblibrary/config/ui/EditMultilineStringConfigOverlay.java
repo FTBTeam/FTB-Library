@@ -31,10 +31,15 @@ public class EditMultilineStringConfigOverlay extends ModalPanel {
         textBox.setFocused(true);
         scrollBar = new PanelScrollBar(this, ScrollBar.Plane.VERTICAL, textBoxPanel);
 
-        accept = new SimpleButton(this, Component.translatable("gui.accept"), Icons.ACCEPT, this::onAccepted);
-        cancel = new SimpleButton(this, Component.translatable("gui.cancel"), Icons.CANCEL, this::onCancelled);
+        accept = Button.builder(this, mb -> onAccepted()).withIcon(Icons.ACCEPT).build();
+        cancel = Button.builder(this, mb -> onCancelled()).withIcon(Icons.CANCEL).build();
 
-        height = (getGui().getTheme().getFontHeight() + 1) * 4;
+        height = (getGui().getTheme().getFontHeight() + 1) * 6;
+    }
+
+    @Override
+    public boolean clickingOutsideDismisses() {
+        return false;
     }
 
     @Override
@@ -60,7 +65,7 @@ public class EditMultilineStringConfigOverlay extends ModalPanel {
     @Override
     public boolean keyPressed(Key key) {
         if (key.esc()) {
-            onCancelled(cancel, MouseButton.LEFT);
+            onCancelled();
             return true;
         }
         return super.keyPressed(key);
@@ -71,13 +76,13 @@ public class EditMultilineStringConfigOverlay extends ModalPanel {
         theme.drawWidget(graphics, x, y, w, h, WidgetType.NORMAL);
     }
 
-    private void onAccepted(Button btn, MouseButton mb) {
+    private void onAccepted() {
         config.setCurrentValue(currentValue);
         callback.save(true);
         getGui().popModalPanel();
     }
 
-    private void onCancelled(Button btn, MouseButton mb) {
+    private void onCancelled() {
         callback.save(false);
         getGui().popModalPanel();
     }

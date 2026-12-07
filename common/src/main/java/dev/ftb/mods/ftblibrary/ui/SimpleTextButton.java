@@ -4,6 +4,7 @@ package dev.ftb.mods.ftblibrary.ui;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.util.TextComponentUtils;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.util.client.PositionedIngredient;
 import net.minecraft.client.gui.GuiGraphics;
@@ -81,7 +82,7 @@ public abstract class SimpleTextButton extends Button {
 
     @Override
     public void addMouseOverText(TooltipList list) {
-        if (getGui().getTheme().getStringWidth(getTitle()) + (hasIcon() ? 28 : 8) > width) {
+        if (getGui().getTheme().getStringWidth(getTitle()) + (hasIcon() ? 28 : 8) > width && !TextComponentUtils.isComponentEmpty(getTitle())) {
             list.add(getTitle());
         }
     }

@@ -2,13 +2,13 @@ package dev.ftb.mods.ftblibrary.icon;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.ftb.mods.ftblibrary.FTBLibrary;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 
 
 public class PartIcon extends IconWithParent {
-    public final Icon parent;
     public int textureWidth, textureHeight;
     public int textureU, textureV, corner, subWidth, subHeight;
 
@@ -16,7 +16,6 @@ public class PartIcon extends IconWithParent {
 
     public PartIcon(Icon icon, int textureU, int textureV, int subWidth, int subHeight, int corner, int textureWidth, int textureHeight) {
         super(icon);
-        parent = icon;
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
         this.textureU = textureU;
@@ -37,6 +36,24 @@ public class PartIcon extends IconWithParent {
 
     public PartIcon(Icon icon) {
         this(icon, 0, 0, 256, 256, 6);
+    }
+
+    public static Icon fromJson(JsonObject json) {
+        try {
+            return new PartIcon(
+                    getIcon(json.get("parent")),
+                    json.get("x").getAsInt(),
+                    json.get("y").getAsInt(),
+                    json.get("width").getAsInt(),
+                    json.get("height").getAsInt(),
+                    json.get("corner").getAsInt(),
+                    json.get("texture_width").getAsInt(),
+                    json.get("texture_height").getAsInt()
+            );
+        } catch (Exception e) {
+            FTBLibrary.LOGGER.warn("invalid part icon JSON: {}", json.toString());
+            return Icon.empty();
+        }
     }
 
     public static PartIcon wholeTexture(String textureId, int textureWidth, int textureHeight, int corner) {
@@ -70,15 +87,7 @@ public class PartIcon extends IconWithParent {
 
     @Override
     public PartIcon copy() {
-        var icon = new PartIcon(parent.copy());
-        icon.textureU = textureU;
-        icon.textureV = textureV;
-        icon.subWidth = subWidth;
-        icon.subHeight = subHeight;
-        icon.corner = corner;
-        icon.textureWidth = textureWidth;
-        icon.textureHeight = textureHeight;
-        return icon;
+        return new PartIcon(parent.copy(), textureU, textureV, subWidth, subHeight, corner, textureWidth, textureHeight);
     }
 
     @Override

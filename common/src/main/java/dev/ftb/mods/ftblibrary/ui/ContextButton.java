@@ -3,7 +3,6 @@ package dev.ftb.mods.ftblibrary.ui;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 
 public class ContextButton extends Button {
     public final ContextMenuItem item;
@@ -56,7 +55,8 @@ public class ContextButton extends Button {
         if (item.getYesNoText().getString().isEmpty()) {
             item.onClicked(ContextButton.this, parent, button);
         } else {
-            getGui().openYesNo(item.getYesNoText(), Component.literal(""), () -> item.onClicked(ContextButton.this, parent, button));
+            getGui().openConfirmationModal(item.getYesNoText(), () -> item.onClicked(ContextButton.this, parent, button))
+                    .withButtonIcons(item.getYesIcon(), item.getNoIcon());
         }
     }
 
