@@ -99,7 +99,8 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
     @Override
     protected void doCancel() {
         if (changed) {
-            openYesNoModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel);
+            openConfirmationModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel)
+                    .withButtonIcons(Icons.BIN, Icons.UNDO);
         } else {
             reallyCancel();
         }

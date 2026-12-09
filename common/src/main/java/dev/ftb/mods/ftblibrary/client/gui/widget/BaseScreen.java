@@ -1,19 +1,19 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import dev.ftb.mods.ftblibrary.client.gui.screens.YesNoModal;
-import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.screens.ConfirmationModal;
 import dev.ftb.mods.ftblibrary.client.gui.screens.LoadingScreen;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.theme.ThemeManager;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.client.util.ClientUtils;
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -565,22 +565,26 @@ public abstract class BaseScreen extends Panel {
         });
     }
 
-    public final void openYesNoModal(Component title, BooleanConsumer callback) {
-        openYesNoModal(List.of(title), callback);
+    public final ConfirmationModal openConfirmationModal(Component title, BooleanConsumer callback) {
+        return openConfirmationModal(List.of(title), callback);
     }
 
-    public final void openYesNoModal(Component title, Runnable callback) {
-        openYesNoModal(List.of(title), callback);
+    public final ConfirmationModal openConfirmationModal(Component title, Runnable callback) {
+        return openConfirmationModal(List.of(title), callback);
     }
 
-    public final void openYesNoModal(List<Component> title, BooleanConsumer callback) {
-        pushModalPanel(new YesNoModal(this, title, callback));
+    public final ConfirmationModal openConfirmationModal(List<Component> title, BooleanConsumer callback) {
+        ConfirmationModal modal = new ConfirmationModal(this, title, callback);
+        pushModalPanel(modal);
+        return modal;
     }
 
-    public final void openYesNoModal(List<Component> title, Runnable callback) {
-        pushModalPanel(new YesNoModal(this, title, accepted -> {
+    public final ConfirmationModal openConfirmationModal(List<Component> title, Runnable callback) {
+        ConfirmationModal modal = new ConfirmationModal(this, title, accepted -> {
             if (accepted) callback.run();
-        }));
+        });
+        pushModalPanel(modal);
+        return modal;
     }
 
     public void setFocusedWidget(Widget widget) {

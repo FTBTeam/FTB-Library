@@ -113,6 +113,7 @@ public abstract class Button extends Widget {
         private boolean drawBackground = true;
         private boolean centered = false;
         private boolean alwaysShowTooltip = true;
+        private boolean showDefaultTooltip = true;
 
         public Builder(Panel parent, Consumer<MouseButton> onClicked) {
             this.parent = parent;
@@ -164,6 +165,11 @@ public abstract class Button extends Widget {
             return this;
         }
 
+        public Builder showDefaultTooltip(boolean showDefaultTooltip) {
+            this.showDefaultTooltip = showDefaultTooltip;
+            return this;
+        }
+
         public Button build() {
             Preconditions.checkState(!icon.isEmpty() || !TextComponentUtils.isComponentEmpty(label),
                     "Either or both the icon and label must be non-empty");
@@ -212,7 +218,9 @@ public abstract class Button extends Widget {
                 @Override
                 public void addMouseOverText(TooltipList list) {
                     if (alwaysShowTooltip || enabledPredicate.getAsBoolean()) {
-                        super.addMouseOverText(list);
+                        if (showDefaultTooltip) {
+                            super.addMouseOverText(list);
+                        }
                         extraTooltips.accept(list);
                     }
                 }

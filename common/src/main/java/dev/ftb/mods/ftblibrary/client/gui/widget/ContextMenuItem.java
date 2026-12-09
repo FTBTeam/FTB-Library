@@ -4,6 +4,7 @@ import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Icon;
+import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class ContextMenuItem implements Comparable<ContextMenuItem> {
-    public static final ContextMenuItem SEPARATOR = new ContextMenuItem(Component.empty(), Icon.empty(), b -> {
+    public static final ContextMenuItem SEPARATOR = new ContextMenuItem(Component.empty(), Icon.empty(), _ -> {
     }) {
         @Override
         public Widget createWidget(ContextMenu panel) {
@@ -23,10 +24,13 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
 
     private final Component title;
     private final Icon<?> icon;
+    @Nullable
     private final Consumer<Button> callback;
 
     private boolean enabled = true;
     private Component yesNoText = Component.literal("");
+    private Icon<?> yesIcon = Icons.ACCEPT;
+    private Icon<?> noIcon = Icons.CANCEL;
     private boolean closeMenu = true;
 
     public ContextMenuItem(Component title, Icon<?> icon, @Nullable Consumer<Button> callback) {
@@ -91,8 +95,23 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
         return yesNoText;
     }
 
+    public Icon<?> getYesIcon() {
+        return yesIcon;
+    }
+
+    public Icon<?> getNoIcon() {
+        return noIcon;
+    }
+
     public ContextMenuItem setYesNoText(Component s) {
         yesNoText = s;
+        return this;
+    }
+
+    public ContextMenuItem setYesNoText(Component yesNoText, Icon<?> yesIcon, Icon<?> noIcon) {
+        this.yesNoText = yesNoText;
+        this.yesIcon = yesIcon;
+        this.noIcon = noIcon;
         return this;
     }
 

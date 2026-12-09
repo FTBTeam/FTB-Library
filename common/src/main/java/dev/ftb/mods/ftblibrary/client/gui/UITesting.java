@@ -96,13 +96,15 @@ public class UITesting {
             ContextMenu menu = new ContextMenu(parent, List.of(
                     ContextMenuItem.title(Component.literal("Title")),
                     ContextMenuItem.SEPARATOR,
-                    new ContextMenuItem(Component.literal("Select item"), Icons.ADD, button -> {
+                    new ContextMenuItem(Component.literal("Select item"), Icons.ADD, _ -> {
                         EditableItemStack config = new EditableItemStack(false, true);
                         getGui().pushModalPanel(
-                                new ModalItemStackSelector(parent, config, accepted -> toDraw = config.getValue())
+                                new ModalItemStackSelector(parent, config, accepted -> {
+                                    if (accepted) toDraw = config.getValue();
+                                })
                         );
                     }),
-                    new ContextMenuItem(Component.literal("Select fluid"), Icons.ADD, button -> {
+                    new ContextMenuItem(Component.literal("Select fluid"), Icons.ADD, _ -> {
                         EditableFluid config = new EditableFluid(true);
                         getGui().pushModalPanel(
                                 new ModalFluidStackSelector(parent, config, accepted -> {
@@ -113,10 +115,11 @@ public class UITesting {
                     ContextMenuItem.subMenu(Component.literal("line 2 >"), Icons.REMOVE, List.of(
                                     ContextMenuItem.title(Component.literal("Submenu")),
                                     ContextMenuItem.SEPARATOR,
-                                    new ContextMenuItem(Component.literal("line 2a"), Icons.FRIENDS_GROUP, button1 -> {})
+                                    new ContextMenuItem(Component.literal("line 2a"), Icons.FRIENDS_GROUP, _ -> {})
+                                            .setYesNoText(Component.literal("really?"), Icons.BIN, Icons.UNDO)
                             )
                     ),
-                    new ContextMenuItem(Component.literal("Test Search"), Icon.empty(), button -> openTestButtonList()) {
+                    new ContextMenuItem(Component.literal("Test Search"), Icon.empty(), _ -> openTestButtonList()) {
                         @Override
                         public void addMouseOverText(TooltipList list) {
                             list.add(Component.literal("A test tooltip"));

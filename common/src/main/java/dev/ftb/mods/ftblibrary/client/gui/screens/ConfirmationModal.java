@@ -3,6 +3,7 @@ package dev.ftb.mods.ftblibrary.client.gui.screens;
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.*;
+import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,14 +15,16 @@ import java.util.List;
 /**
  * Modal form of the vanilla ConfirmScreen. Use this in preference.
  */
-public class YesNoModal extends ModalPanel {
+public class ConfirmationModal extends ModalPanel {
     private static final int WIDTH = 210;
 
     private final List<Component> messages;
     private final BooleanConsumer onClicked;
     private LowerButtonPanel lower;
+    private Icon<?> yesIcon = Icons.ACCEPT;
+    private Icon<?> noIcon = Icons.CANCEL;
 
-    public YesNoModal(Panel panel, List<Component> messages, BooleanConsumer onClicked) {
+    public ConfirmationModal(Panel panel, List<Component> messages, BooleanConsumer onClicked) {
         super(panel);
 
         Validate.isTrue(!messages.isEmpty(), "must provide at least one message line");
@@ -29,6 +32,15 @@ public class YesNoModal extends ModalPanel {
         this.onClicked = onClicked;
 
         setExtraZlevel(900);
+    }
+
+    public ConfirmationModal withButtonIcons(Icon<?> yesIcon, Icon<?> noIcon) {
+        this.yesIcon = yesIcon;
+        this.noIcon = noIcon;
+        if (!widgets.isEmpty()) {
+            refreshWidgets();  // update buttons if panel already created
+        }
+        return this;
     }
 
     @Override
@@ -54,7 +66,7 @@ public class YesNoModal extends ModalPanel {
 
         lower = new LowerButtonPanel(this, () -> clicked(true), () -> clicked(false))
                 .withAcceptCancelText(Component.translatable("gui.yes"), Component.translatable("gui.no"))
-                .withAcceptCancelIcons(Icons.BIN, Icons.UNDO)
+                .withAcceptCancelIcons(yesIcon, noIcon)
                 .stretchButtons(true);
         add(lower);
     }
