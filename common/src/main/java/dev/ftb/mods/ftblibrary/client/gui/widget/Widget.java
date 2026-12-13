@@ -1,5 +1,10 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.util.Lazy;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
+import com.mojang.blaze3d.platform.Window;
+import dev.ftb.mods.ftblibrary.client.gui.layout.Flex;
+import dev.ftb.mods.ftblibrary.client.gui.layout.LayoutHints;
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.IScreenWrapper;
@@ -8,8 +13,6 @@ import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
@@ -30,6 +33,8 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     public int posX, posY, width, height;
     protected boolean isMouseOver;
     private DrawLayer drawLayer = DrawLayer.FOREGROUND;
+    private final Lazy<Optional<ModalPanel>> modalAncestor = Lazy.of(this::findModalAncestor);
+    private LayoutHints layoutHints = LayoutHints.DEFAULT;
 
     public Widget(Panel p) {
         parent = p;
@@ -66,6 +71,19 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         return parent;
     }
 
+    public Optional<ModalPanel> getModalAncestor() {
+        return modalAncestor.get();
+    }
+
+    private Optional<ModalPanel> findModalAncestor() {
+        for (Panel p = getParent(); p != null; p = p.getParent()) {
+            if (p instanceof ModalPanel mp) {
+                return Optional.of(mp);
+            }
+        }
+        return Optional.empty();
+    }
+
     @Override
     public BaseScreen getGui() {
         return parent.getGui();
@@ -84,7 +102,11 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     }
 
     public void setWidth(int v) {
+        int old = width;
         width = Math.max(v, 0);
+        if (width != old && parent != null) {
+            parent.invalidateLayout();
+        }
     }
 
     public int getHeight() {
@@ -92,7 +114,39 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     }
 
     public void setHeight(int v) {
+        int old = height;
         height = Math.max(v, 0);
+        if (height != old && parent != null) {
+            parent.invalidateLayout();
+        }
+    }
+
+    /**
+     * @return instructions for layouts that understand them; {@link LayoutHints#DEFAULT} unless set
+     */
+    public LayoutHints getLayoutHints() {
+        return layoutHints;
+    }
+
+    /**
+     * Set instructions for the parent's layout. Call this before the parent lays its widgets out.
+     */
+    public void setLayoutHints(LayoutHints hints) {
+        layoutHints = hints == null ? LayoutHints.DEFAULT : hints;
+        if (parent != null) {
+            parent.invalidateLayout();
+        }
+    }
+
+    /**
+     * Whether this widget's size on one axis is decided by its own content, so a parent layout must not stretch it
+     * along that axis (a {@link Flex#RESIZE} hint or a fill option is ignored for
+     * it). False for ordinary widgets; {@link Panel#setFitContent(boolean, boolean)} turns it on for panels.
+     *
+     * @param horizontal true for the width, false for the height
+     */
+    public boolean isFittingContent(boolean horizontal) {
+        return false;
     }
 
     public final void setPos(int x, int y) {
@@ -171,6 +225,8 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         if (parent == null) {
             return true;
         } else if (!parent.isMouseOver()) {
+            return false;
+        } else if (getGui().anyModalPanelOpen() && !getModalAncestor().equals(getGui().getTopModalPanel())) {
             return false;
         }
 
@@ -276,7 +332,7 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     }
 
     final boolean shouldRenderInLayer(DrawLayer layer, int x, int y, int w, int h) {
-        return drawLayer == layer
+        return getDrawLayer() == layer
                 && shouldDraw()
                 && (!parent.getOnlyRenderWidgetsInside() || collidesWith(x, y, w, h));
     }

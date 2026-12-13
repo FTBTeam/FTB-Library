@@ -6,6 +6,7 @@ import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.ftb.mods.ftblibrary.util.TextComponentUtils;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -48,6 +49,20 @@ public abstract class SimpleTextButton extends Button {
         return create(panel, Component.translatable("gui.cancel"), Icons.CANCEL, callback, tooltip);
     }
 
+    public static Button.Builder acceptBuilder(Panel panel, Consumer<MouseButton> callback, Component... tooltip) {
+        return Button.builder(panel, callback)
+                .withLabel(Component.translatable("gui.accept"))
+                .withIcon(Icons.ACCEPT)
+                .withExtraTooltipLines(tooltipList -> tooltipList.addAll(tooltip));
+    }
+
+    public static Button.Builder cancelBuilder(Panel panel, Consumer<MouseButton> callback, Component... tooltip) {
+        return Button.builder(panel, callback)
+                .withLabel(Component.translatable("gui.cancel"))
+                .withIcon(Icons.CANCEL)
+                .withExtraTooltipLines(tooltipList -> tooltipList.addAll(tooltip));
+    }
+
     @Override
     public SimpleTextButton setTitle(Component txt) {
         super.setTitle(txt);
@@ -70,7 +85,7 @@ public abstract class SimpleTextButton extends Button {
 
     @Override
     public void addMouseOverText(TooltipList list) {
-        if (getGui().getTheme().getStringWidth(getTitle()) + (hasIcon() ? 28 : 8) > width) {
+        if (getGui().getTheme().getStringWidth(getTitle()) + (hasIcon() ? 28 : 8) > width && !TextComponentUtils.isComponentEmpty(getTitle())) {
             list.add(getTitle());
         }
     }
@@ -89,7 +104,7 @@ public abstract class SimpleTextButton extends Button {
 
         if (sw > mw) {
             sw = mw;
-            title = theme.trimStringToWidth(title, mw);
+            title = theme.ellipsize(title, mw);
         }
 
         if (renderTitleInCenter()) {

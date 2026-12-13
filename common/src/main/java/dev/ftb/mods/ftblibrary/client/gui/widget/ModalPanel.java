@@ -21,4 +21,12 @@ public abstract class ModalPanel extends Panel {
     public void setExtraZlevel(int extraZlevel) {
         this.extraZlevel = extraZlevel;
     }
+
+    /**
+     * Does clicking outside this modal panel dismiss it? If you override this to return false, you <strong>must</strong>
+     * provide some other way to dismiss the panel, typically pressing Escape or a close/cancel button.
+     */
+    public boolean clickingOutsideDismisses() {
+        return true;
+    }
 }
