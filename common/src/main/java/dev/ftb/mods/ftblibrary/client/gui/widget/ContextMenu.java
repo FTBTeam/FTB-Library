@@ -2,15 +2,20 @@ package dev.ftb.mods.ftblibrary.client.gui.widget;
 
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.layout.Insets;
+import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 public class ContextMenu extends ModalPanel implements PopupMenu {
     private static final int MARGIN = 3;
+    static final WidgetLayout SINGLE_COLUMN = WidgetLayout.vertical()
+            .padding(Insets.of(MARGIN)).spacing(1).fillCross().build();
 
     private final List<ContextMenuItem> items;
     private final boolean hasIcons;
@@ -25,6 +30,8 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
         items = i;
 
         hasIcons = items.stream().anyMatch(item -> !item.getIcon().isEmpty());
+        setFitContent(true, true);
+        setExtraZlevel(900);
     }
 
     public void setMaxRows(int maxRows) {
@@ -54,9 +61,15 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
     }
 
     @Override
-    public void alignWidgets() {
-        setWidth(0);
+    @Nullable
+    protected WidgetLayout getLayout() {
+        // The usual single column of items is a managed layout
+        // A multicolumn list of items needs to be laid out by hand in alignWidgets()
+        return nColumns > 1 ? null : SINGLE_COLUMN;
+    }
 
+    @Override
+    public void alignWidgets() {
         int totalHeight = 0;
         int maxWidth = 0;
         for (var widget : widgets) {
@@ -70,6 +83,15 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
         if (maxRows > 0) {
             nColumns = Math.max(nColumns, (int) Math.ceil((double) widgets.size() / maxRows));
         }
+
+        if (nColumns <= 1) {
+            nColumns = 1;
+            columnWidth = maxWidth + MARGIN * 2;
+            super.alignWidgets();
+            return;
+        }
+
+        setWidth(0);
         int nRows = (int) Math.ceil((double) widgets.size() / nColumns);
 
         columnWidth = maxWidth + MARGIN * 2;
@@ -100,7 +122,6 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
 
     @Override
     public void draw(GuiGraphicsExtractor graphics, Theme theme, int x, int y, int w, int h) {
-        graphics.pose().pushMatrix();
         IconHelper.renderIcon(Color4I.BLACK.withAlpha(45), graphics, x + 3, y + 3, w, h);
         super.draw(graphics, theme, x, y, w, h);
         if (drawVerticalSeparators) {
@@ -109,7 +130,6 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
                 IconHelper.renderIcon(Color4I.WHITE.withAlpha(130), graphics, x + columnWidth * i, y + MARGIN, 1, height - MARGIN * 2);
             }
         }
-        graphics.pose().popMatrix();
     }
 
     @Override

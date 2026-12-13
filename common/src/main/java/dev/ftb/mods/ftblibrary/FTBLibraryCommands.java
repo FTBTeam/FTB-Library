@@ -9,6 +9,7 @@ import dev.ftb.mods.ftblibrary.config.FTBLibraryClientConfig;
 import dev.ftb.mods.ftblibrary.config.FTBLibraryServerConfig;
 import dev.ftb.mods.ftblibrary.nbtedit.NBTEditResponseHandlers;
 import dev.ftb.mods.ftblibrary.net.EditConfigPacket;
+import dev.ftb.mods.ftblibrary.net.OpenTestLayoutScreenPacket;
 import dev.ftb.mods.ftblibrary.net.OpenTestScreenPacket;
 import dev.ftb.mods.ftblibrary.platform.Mod;
 import dev.ftb.mods.ftblibrary.platform.Platform;
@@ -101,6 +102,12 @@ public class FTBLibraryCommands {
             command.then(literal("test_screen")
                     .executes(context -> {
                         Server2PlayNetworking.send(context.getSource().getPlayerOrException(), OpenTestScreenPacket.INSTANCE);
+                        return Command.SINGLE_SUCCESS;
+                    })
+            );
+            command.then(literal("test_layout_screen")
+                    .executes(context -> {
+                        Server2PlayNetworking.send(context.getSource().getPlayerOrException(), OpenTestLayoutScreenPacket.INSTANCE);
                         return Command.SINGLE_SUCCESS;
                     })
             );
