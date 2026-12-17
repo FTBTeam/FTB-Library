@@ -41,8 +41,11 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
 
         titleField = new TextField(this).addFlags(Theme.SHADOW).setText(Objects.requireNonNullElse(title, Component.empty()));
         titleField.setSize(0, 0);
-        accept = new SimpleButton(this, Component.translatable("gui.accept"), Icons.ACCEPT, this::onAccepted);
-        cancel = new SimpleButton(this, Component.translatable("gui.cancel"), Icons.CANCEL, this::onCancelled);
+        accept = Button.builder(this, mb -> onAccepted())
+                .enabledWhen(this::isValid)
+                .withIcon(Icons.ACCEPT).withDisabledIcon(Icons.ACCEPT.withColor(Color4I.DARK_GRAY))
+                .build();
+        cancel = Button.builder(this, mb -> onCancelled()).withIcon(Icons.CANCEL).build();
         textBox = new EditField();
     }
 
@@ -58,12 +61,17 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
     }
 
     @Override
+    public boolean clickingOutsideDismisses() {
+        return false;
+    }
+
+    @Override
     public void addWidgets() {
         if (title != null) {
             add(titleField);
         }
         add(textBox);
-        if(addAcceptCancelButtons) {
+        if (addAcceptCancelButtons) {
             add(accept);
             add(cancel);
         }
@@ -75,11 +83,10 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
             titleField.setPosAndSize(2, 2, width, getGui().getTheme().getFontHeight() + 4);
         }
         textBox.setPosAndSize(2, titleField.getHeight() + 1, width - 36, 14);
-        if(addAcceptCancelButtons) {
-            accept.setPos(textBox.width + 2, textBox.getPosY());
-            cancel.setPos(accept.getPosX() + accept.width + 2, textBox.getPosY());
+        if (addAcceptCancelButtons) {
+            accept.setPosAndSize(textBox.width + 3, textBox.getPosY() - 1, 16, 16);
+            cancel.setPosAndSize(accept.getPosX() + accept.width + 1, textBox.getPosY() - 1, 16, 16);
         }
-
 
         height = title == null ? 16 : 30;
     }
@@ -87,7 +94,7 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
     @Override
     public boolean keyPressed(Key key) {
         if (key.esc()) {
-            onCancelled(cancel, MouseButton.LEFT);
+            onCancelled();
             return true;
         }
         return super.keyPressed(key);
@@ -98,7 +105,7 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
         theme.drawContextMenuBackground(graphics, x - 1, y - 1, w + 2, h + 2);
     }
 
-    protected void onAccepted(Button btn, MouseButton mb) {
+    protected void onAccepted() {
         if (textBox.isTextValid()) {
             config.updateValue(currentValue);
             callback.save(true);
@@ -106,9 +113,13 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
         }
     }
 
-    protected void onCancelled(Button btn, MouseButton mb) {
+    protected void onCancelled() {
         callback.save(false);
         getGui().popModalPanel();
+    }
+
+    private boolean isValid() {
+        return textBox.isTextValid();
     }
 
     /**
@@ -134,7 +145,7 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
             super(EditStringConfigOverlay.this);
 
             setText(config.getStringFromValue(EditStringConfigOverlay.this.currentValue));
-            textColor = Color4I.WHITE; //config.getColor(currentValue);
+            textColor = Color4I.WHITE;
             setCursorPos(0);
             setSelectionPos(getText().length());
             setFocused(true);
@@ -153,8 +164,6 @@ public class EditStringConfigOverlay<T> extends ModalPanel {
         @Override
         public void onTextChanged() {
             config.parse(t -> currentValue = t, getText());
-
-            accept.setIcon(isTextValid() ? Icons.ACCEPT : Icons.ACCEPT.withTint(Color4I.DARK_GRAY.withAlpha(160)));
         }
 
         @Override

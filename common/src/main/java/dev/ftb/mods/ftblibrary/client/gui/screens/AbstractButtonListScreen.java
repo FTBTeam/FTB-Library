@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.screens;
 
 import com.mojang.datafixers.util.Pair;
+import dev.ftb.mods.ftblibrary.client.gui.layout.Insets;
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
 import dev.ftb.mods.ftblibrary.client.gui.widget.TextBox;
@@ -131,12 +132,11 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
 
         @Override
         public void alignWidgets() {
-            align(new WidgetLayout.Vertical(borderV, borderW, borderV));
-
-            widgets.forEach(w -> {
-                w.setX(borderH);
-                w.setWidth(width - borderH * 2);
-            });
+            align(WidgetLayout.vertical()
+                    .padding(new Insets(borderV, borderH, borderV, borderH))
+                    .spacing(borderW)
+                    .fillCross()
+                    .build());
         }
     }
 

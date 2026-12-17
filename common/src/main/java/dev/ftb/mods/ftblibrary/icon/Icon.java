@@ -1,7 +1,9 @@
 package dev.ftb.mods.ftblibrary.icon;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableImageResource;
@@ -32,10 +34,22 @@ public abstract class Icon<T extends Icon<T>> {
             },
             Icon::toString
     );
-    public static final StreamCodec<FriendlyByteBuf, Icon<?>> STREAM_CODEC = StreamCodec.of(
-            (buf, icon) -> buf.writeUtf(icon.toString()),
-            buf -> Icon.getIcon(buf.readUtf())
-    );
+    public static final StreamCodec<FriendlyByteBuf, Icon<?>> STREAM_CODEC = new StreamCodec<>() {
+        @Override
+        public Icon<?> decode(FriendlyByteBuf buf) {
+            try {
+                JsonElement json = JsonParser.parseString(buf.readUtf());
+                return Icon.getIcon(json);
+            } catch (JsonSyntaxException e) {
+                return Icon.empty();
+            }
+        }
+
+        @Override
+        public void encode(FriendlyByteBuf buf, Icon icon) {
+            buf.writeUtf(icon.getJson().toString());
+        }
+    };
 
     public static Color4I empty() {
         return Color4I.EMPTY_ICON;
@@ -89,15 +103,7 @@ public abstract class Icon<T extends Icon<T>> {
                         return new BulletIcon().withColor(o.has("color") ? Color4I.fromJson(o.get("color")) : empty());
                     }
                     case "part": {
-                        var partIcon = new PartIcon(getIcon(o.get("parent")));
-                        partIcon.textureU = o.get("x").getAsInt();
-                        partIcon.textureV = o.get("y").getAsInt();
-                        partIcon.subWidth = o.get("width").getAsInt();
-                        partIcon.subHeight = o.get("height").getAsInt();
-                        partIcon.corner = o.get("corner").getAsInt();
-                        partIcon.textureWidth = o.get("texture_width").getAsInt();
-                        partIcon.textureHeight = o.get("texture_height").getAsInt();
-                        return partIcon;
+                        return PartIcon.fromJson(o);
                     }
                 }
             }

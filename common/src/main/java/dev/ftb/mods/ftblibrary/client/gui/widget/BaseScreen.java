@@ -6,6 +6,7 @@ import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.screens.ConfirmationModal;
 import dev.ftb.mods.ftblibrary.client.gui.screens.LoadingScreen;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.theme.ThemeManager;
@@ -64,10 +65,6 @@ public abstract class BaseScreen extends Panel {
     @Override
     public final BaseScreen getGui() {
         return this;
-    }
-
-    @Override
-    public void alignWidgets() {
     }
 
     public final void initGui() {
@@ -198,6 +195,10 @@ public abstract class BaseScreen extends Panel {
         }
     }
 
+    public Optional<ModalPanel> getTopModalPanel() {
+        return modalPanels.isEmpty() ? Optional.empty() : Optional.of(modalPanels.peekFirst());
+    }
+
     public boolean anyModalPanelOpen() {
         return !modalPanels.isEmpty();
     }
@@ -275,6 +276,9 @@ public abstract class BaseScreen extends Panel {
             modalPanels.forEach(Panel::refreshWidgets);
             refreshWidgets = false;
         }
+
+        // a screen that fits its content may have a new size, which changes where it is centred
+        validateLayout();
 
         posX = getX();
         posY = getY();
@@ -410,8 +414,10 @@ public abstract class BaseScreen extends Panel {
         } else if (modalPanels.peekFirst().isMouseOver()) {
             return modalPanels.peekFirst().mousePressed(button);
         } else {
-            // clicking outside any panel dismisses the top one
-            popModalPanel();
+            if (modalPanels.peek().clickingOutsideDismisses()) {
+                // clicking outside any panel dismisses the top one
+                popModalPanel();
+            }
             return false;
         }
     }
@@ -419,6 +425,9 @@ public abstract class BaseScreen extends Panel {
     @Override
     public boolean keyPressed(Key event) {
         if (focusedWidget != null && focusedWidget.keyPressed(event)) {
+            return true;
+        } else if (InputConstants.isKeyDown(getWindow(), GLFW.GLFW_KEY_F3) && event.is(GLFW.GLFW_KEY_B)) {
+            Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
             return true;
         } else if (!modalPanels.isEmpty()) {
             if (event.esc()) {
@@ -554,6 +563,28 @@ public abstract class BaseScreen extends Panel {
                 callback.run();
             }
         });
+    }
+
+    public final ConfirmationModal openConfirmationModal(Component title, BooleanConsumer callback) {
+        return openConfirmationModal(List.of(title), callback);
+    }
+
+    public final ConfirmationModal openConfirmationModal(Component title, Runnable callback) {
+        return openConfirmationModal(List.of(title), callback);
+    }
+
+    public final ConfirmationModal openConfirmationModal(List<Component> title, BooleanConsumer callback) {
+        ConfirmationModal modal = new ConfirmationModal(this, title, callback);
+        pushModalPanel(modal);
+        return modal;
+    }
+
+    public final ConfirmationModal openConfirmationModal(List<Component> title, Runnable callback) {
+        ConfirmationModal modal = new ConfirmationModal(this, title, accepted -> {
+            if (accepted) callback.run();
+        });
+        pushModalPanel(modal);
+        return modal;
     }
 
     public void setFocusedWidget(Widget widget) {
