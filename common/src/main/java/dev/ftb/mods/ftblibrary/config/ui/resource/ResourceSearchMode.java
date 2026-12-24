@@ -84,8 +84,13 @@ public interface ResourceSearchMode<T> {
             if (allTypesCache == null) {
                 List<SelectableResource<EntityType<?>>> types = new ArrayList<>();
                 BuiltInRegistries.ENTITY_TYPE.forEach(entityType -> {
-                    if (entityType.create(Minecraft.getInstance().level) instanceof LivingEntity) {
-                        types.add(new EntityFaceResource(entityType));
+                    try {
+                        if (entityType.create(Minecraft.getInstance().level) instanceof LivingEntity) {
+                            types.add(new EntityFaceResource(entityType));
+                        }
+                    } catch (Exception e) {
+                        FTBLibrary.LOGGER.warn("Skipping entity: {}, from: {}, cause by: {}",
+                                BuiltInRegistries.ENTITY_TYPE.getKey(entityType), e.getClass().getSimpleName(), e.getMessage());
                     }
                 });
                 allTypesCache = types.stream().sorted().toList();
