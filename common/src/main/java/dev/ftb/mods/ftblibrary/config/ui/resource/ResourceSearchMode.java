@@ -89,7 +89,7 @@ public interface ResourceSearchMode<T> {
                             types.add(new EntityFaceResource(entityType));
                         }
                     } catch (Exception e) {
-                        FTBLibrary.LOGGER.warn("Skipping entity: {}, from: {}, cause by: {}",
+                        FTBLibrary.LOGGER.warn("Skipping entity: {}, with error: {}, cause by: {}",
                                 BuiltInRegistries.ENTITY_TYPE.getKey(entityType), e.getClass().getSimpleName(), e.getMessage());
                     }
                 });
